@@ -6,7 +6,7 @@
     root.XYZEpisodeContent = api;
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function createEpisodeContent() {
-  const TIMESTAMP_PATTERN = /(?:^|[\s[(【])((?:\d{1,2}:)?\d{1,2}:\d{2})(?=$|[\s\])】,，.。:：;；、-])/;
+  const TIMESTAMP_PATTERN = /(?:^|[\s[(【（*•·+\-–—−﹣－])((?:\d{1,2}:)?\d{1,2}:\d{2})(?=$|[\s\])】）,，.。:：;；、\-–—−﹣－])/;
 
   function parseTimestamp(value) {
     const parts = String(value || "").trim().split(":").map(Number);
@@ -40,8 +40,8 @@
       source: match[1],
       text: String(line || "")
         .replace(match[1], "")
-        .replace(/^[\s*•·+\-–—:：、,，.。;；()[\]【】]+/, "")
-        .replace(/[\s*•·+\-–—:：、,，.。;；()[\]【】]+$/, "")
+        .replace(/^[\s*•·+\-–—−﹣－:：、,，.。;；()[\]【】（）]+/, "")
+        .replace(/[\s*•·+\-–—−﹣－:：、,，.。;；()[\]【】（）]+$/, "")
         .trim()
     };
   }
@@ -98,7 +98,7 @@
     const eid = String(episodeId || "").trim();
     if (!/^[a-zA-Z0-9_-]+$/.test(eid)) return "";
     const timestamp = Math.max(0, Math.floor(Number(seconds) || 0));
-    return `cosmos://page.cos/shownotes/${eid}?t=${timestamp}&utm_source=xiaoyuzhou_desktop`;
+    return `https://www.xiaoyuzhoufm.com/episode/${eid}?t=${timestamp}&utm_source=xiaoyuzhou_desktop`;
   }
 
   return {

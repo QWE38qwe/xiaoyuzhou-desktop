@@ -31,10 +31,9 @@ test("manifest and application page point to packaged resources", () => {
     ...Object.values(manifest.action.default_icon),
     manifest.background.service_worker,
     ...(manifest.content_scripts || []).flatMap((entry) => [...(entry.js || []), ...(entry.css || [])]),
-    ...Array.from(page.matchAll(/<(?:script|link)\s[^>]*(?:src|href)="([^"]+)"/g), (match) => match[1])
+    ...Array.from(page.matchAll(/<(?:script|link|img)\s[^>]*(?:src|href)="([^"]+)"/g), (match) => match[1])
   ];
   for (const reference of references) {
     assert.ok(existsSync(path.join(projectRoot, reference)), `Missing extension resource: ${reference}`);
   }
 });
-

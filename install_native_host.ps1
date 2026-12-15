@@ -11,8 +11,12 @@ if ($ExtensionId -notmatch "^[a-p]{32}$") {
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $SourceHost = Join-Path $ScriptDir "native_host.py"
+$SourceTools = Join-Path $ScriptDir "processing_tools.py"
 if (-not (Test-Path $SourceHost)) {
   throw "Native Host source is missing: $SourceHost"
+}
+if (-not (Test-Path $SourceTools)) {
+  throw "Native Host processing tools are missing: $SourceTools"
 }
 
 $PythonCommand = Get-Command python.exe -ErrorAction SilentlyContinue
@@ -31,13 +35,14 @@ $Launcher = Join-Path $InstallDir "native-host.exe"
 $ManifestPath = Join-Path $InstallDir "$HostName.json"
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 Copy-Item $SourceHost $HostScript -Force
+Copy-Item $SourceTools (Join-Path $InstallDir "processing_tools.py") -Force
 
 function ConvertTo-CSharpVerbatim([string]$Value) {
   return $Value.Replace('"', '""')
 }
 
 $PythonPath = ConvertTo-CSharpVerbatim $PythonCommand.Source
-$Arguments = ConvertTo-CSharpVerbatim "$PythonPrefix`"$HostScript`""
+$Arguments = ConvertTo-CSharpVerbatim "${PythonPrefix}-B `"$HostScript`""
 $Source = @"
 using System;
 using System.Diagnostics;
@@ -156,4 +161,3 @@ Set-Item -Path $EdgeRegistry -Value $ManifestPath
 Write-Host "Native Host installed: $ManifestPath"
 Write-Host "Extension ID added: $ExtensionId"
 Write-Host "Fully exit every Chrome process, then reopen Chrome."
-

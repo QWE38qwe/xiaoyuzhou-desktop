@@ -23,6 +23,7 @@ esac
 
 mkdir -p "$INSTALL_DIR"
 cp "$SOURCE_HOST_SCRIPT" "$HOST_SCRIPT"
+cp "$SCRIPT_DIR/processing_tools.py" "$INSTALL_DIR/processing_tools.py"
 chmod +x "$HOST_SCRIPT"
 if [ -f "$SOURCE_LOCAL_WORKER" ]; then
   cp "$SOURCE_LOCAL_WORKER" "$LOCAL_WORKER"
@@ -31,7 +32,7 @@ fi
 
 cat > "$HOST_LAUNCHER" <<EOF
 #!/bin/sh
-exec /usr/bin/python3 "$HOST_SCRIPT"
+exec /usr/bin/python3 -B "$HOST_SCRIPT"
 EOF
 chmod +x "$HOST_LAUNCHER"
 mkdir -p "$MANIFEST_DIR"

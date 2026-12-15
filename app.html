@@ -11,16 +11,13 @@
       <aside class="sidebar">
         <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-expanded="true" title="折叠侧栏"><span aria-hidden="true">‹</span><span class="sr-only">折叠侧栏</span></button>
         <div class="brand-row">
-          <div class="brand-mark" aria-hidden="true"><span></span></div>
-          <div>
-            <div class="brand-name">小宇宙</div>
-            <div class="brand-kicker">DESKTOP LISTENING ROOM</div>
-          </div>
+          <div class="brand-name">小宇宙<span aria-hidden="true">。</span></div>
         </div>
         <nav class="main-nav" aria-label="主导航">
           <button class="nav-item is-active" data-route="discover"><span class="nav-icon">✦</span><span>发现</span></button>
           <button class="nav-item" data-route="search"><span class="nav-icon">⌕</span><span>搜索</span></button>
           <button class="nav-item" data-route="subscriptions"><span class="nav-icon">◒</span><span>我的订阅</span></button>
+          <button class="nav-item" data-route="queue" aria-label="播放队列"><span class="nav-icon" aria-hidden="true">☰</span><span>播放队列</span></button>
           <button class="nav-item" data-route="settings"><span class="nav-icon">⚙</span><span>设置</span></button>
         </nav>
         <div class="sidebar-rule"></div>
@@ -35,8 +32,12 @@
           <button id="back-button" class="round-button" title="返回节目来源页" hidden>←</button>
           <div class="topbar-context"><span id="route-eyebrow">EXPLORE</span><strong id="route-title">发现</strong></div>
           <div class="topbar-actions">
+            <button id="author-support-button" class="author-support-button" type="button" aria-expanded="false" aria-controls="author-support-popover"><span aria-hidden="true">♡</span> 支持作者</button>
             <div id="connection-state" class="connection-state"><span></span><em>未连接</em></div>
-            <button id="account-button" class="account-button">登录</button>
+            <button id="account-button" class="account-button">
+              <svg class="account-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="9" r="3"></circle><path d="M6.8 19c.8-3 2.6-4.5 5.2-4.5s4.4 1.5 5.2 4.5"></path></svg>
+              <span id="account-label">登录</span>
+            </button>
           </div>
         </header>
 
@@ -45,35 +46,48 @@
 
       <footer class="player-bar" aria-label="播放器">
         <div class="now-playing">
-          <div id="player-cover" class="player-cover"><span>◌</span></div>
-          <div class="player-copy"><strong id="player-title">还没有开始播放</strong><span id="player-subtitle">从发现页挑一集播客</span><span id="transcription-status" class="transcription-status" hidden></span></div>
+          <button id="player-episode-button" class="player-episode" type="button" aria-label="打开当前单集详情" aria-describedby="player-title player-subtitle" disabled>
+            <span id="player-cover" class="player-cover" aria-hidden="true"><span>◌</span></span>
+            <span class="player-copy"><strong id="player-title">还没有开始播放</strong><span id="player-subtitle">从发现页挑一集播客</span></span>
+          </button>
+          <span id="transcription-status" class="transcription-status" role="status" hidden></span>
         </div>
         <div class="player-controls">
           <button id="skip-back" title="后退 15 秒">↶<small>15</small></button>
           <button id="play-button" class="play-button" title="播放 / 暂停">▶</button>
           <button id="skip-forward" title="前进 30 秒">↷<small>30</small></button>
-          <button id="next-episode-button" type="button" title="播放队列中的下一首" aria-label="下一首" disabled>⏭</button>
+          <button id="queue-next-button" type="button" aria-label="播放下一集" title="播放下一集" disabled>⏭</button>
         </div>
         <div class="player-progress">
           <span id="current-time">0:00</span>
           <div class="player-progress-track">
-            <input id="progress" type="range" min="0" max="100" value="0" aria-label="播放进度" />
+            <input id="progress" type="range" min="0" max="1" step="1" value="0" aria-label="播放进度（秒）" />
             <div id="progress-anchors" class="progress-anchors" aria-label="节目时间戳锚点"></div>
+            <div id="player-timestamp-tooltip" class="player-timestamp-tooltip" role="tooltip"></div>
           </div>
           <span id="duration">0:00</span>
         </div>
+        <div class="sound-tools">
+          <details class="action-menu action-menu-player"><summary id="speed-button" aria-label="播放速度">1×</summary><div class="action-menu-panel" id="rates"></div></details>
+          <button id="mute" aria-label="静音"></button>
+          <input id="volume" type="range" min="0" max="100" step="1" aria-label="音量">
+          <output id="volume-value"></output>
+        </div>
         <div class="player-extra">
-          <button id="queue-button" class="player-link-button" type="button">队列</button>
+          <button id="processing-handoff-button" class="player-link-button is-accent" type="button" hidden>继续转写</button>
           <button id="view-podcast-button" class="player-link-button" title="查看当前节目" disabled>查看节目</button>
-          <button id="summarize-button" class="player-link-button is-accent" title="导出文字稿并总结当前单集" disabled>AI 总结</button>
+          <button id="quick-transcribe" disabled>转写</button>
+          <button id="summarize-button" class="player-link-button is-accent" title="生成当前单集的 AI 总结" disabled>AI 总结</button>
+          <button id="range-button" aria-label="选择总结范围" title="选择总结范围" disabled>⌄</button>
           <details id="player-more-menu" class="action-menu action-menu-player">
             <summary class="more-button" title="更多操作" aria-label="更多操作">⋮</summary>
             <div class="action-menu-panel" role="menu">
               <button id="download-audio-button" role="menuitem" disabled>下载音频</button>
-              <button id="transcribe-audio-button" role="menuitem" disabled>导出文字稿</button>
+              <button id="transcribe-audio-button" role="menuitem" disabled>仅转写</button>
+              <button id="player-queue-add" role="menuitem" disabled>加入播放队列</button>
               <button id="copy-episode-link-button" role="menuitem" disabled>复制单集链接</button>
               <button id="copy-podcast-link-button" role="menuitem" disabled>复制节目链接</button>
-              <button id="speed-button" role="menuitem">播放速度 · 1×</button>
+
             </div>
           </details>
         </div>
@@ -82,32 +96,31 @@
     </div>
 
     <div id="toast" class="toast" role="status"></div>
-    <dialog id="queue-dialog" class="dialog" aria-labelledby="queue-heading">
-      <button type="button" class="dialog-close" data-close-dialog aria-label="关闭播放队列">×</button>
-      <h2 id="queue-heading">播放队列</h2>
-      <label class="checkbox-row"><input id="queue-autoplay" type="checkbox" /> 播完自动播放下一首</label>
-      <p id="queue-empty" class="dialog-lead">队列为空。可从单集的更多操作中添加。</p>
-      <ol id="queue-list" class="queue-list"></ol>
+    <section id="author-support-popover" class="author-support-popover" aria-labelledby="author-support-title" hidden></section>
+    <dialog id="author-support-image-dialog" class="dialog author-support-image-dialog" aria-label="作者赞赏码大图">
+      <button type="button" class="dialog-close" data-close-dialog aria-label="关闭赞赏码大图">×</button>
+      <img src="assets/author-support.png" alt="作者的微信赞赏码，请使用微信扫一扫" />
     </dialog>
     <dialog id="login-dialog" class="dialog">
       <form id="login-form" method="dialog">
         <button type="button" class="dialog-close" data-close-dialog>×</button>
         <div class="dialog-kicker">YOUR LISTENING ACCOUNT</div>
         <h2>登录小宇宙</h2>
-        <p class="dialog-lead">登录后可查看小宇宙上的发现、单集和订阅。验证码只提交至小宇宙认证接口。</p>
-        <label>手机号<input id="phone-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="请输入手机号" required /></label>
-        <div class="code-row"><label>验证码<input id="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位验证码" required /></label><button id="send-code-button" type="button" class="secondary-button">发送验证码</button></div>
-        <p id="code-status" class="code-status" role="status" aria-live="polite">首次登录会自动创建账号，验证码仅发送到小宇宙认证服务。</p>
-        <button class="primary-button" type="submit">登录并同步</button>
+        <p class="dialog-lead">登录后同步订阅与收听记录。登录态仅保存在本次浏览器会话中，连续 60 分钟无账户请求或关闭浏览器后需要重新授权。</p>
+        <div class="official-login-actions">
+          <button id="open-official-login-button" type="button" class="secondary-button">前往官方登录</button>
+          <button id="sync-official-login-button" type="button" class="primary-button">同步官方登录</button>
+        </div>
+        <p id="code-status" class="code-status" role="status" aria-live="polite">在官方窗口完成登录后，返回这里点击“同步官方登录”。</p>
         <p id="login-error" class="form-error"></p>
       </form>
     </dialog>
     <dialog id="summary-consent-dialog" class="dialog">
       <form method="dialog">
         <button type="button" class="dialog-close" data-close-dialog>×</button>
-        <div class="dialog-kicker">AI SUMMARY PRIVACY</div>
-        <h2>导出文字稿并总结前确认</h2>
-        <p class="dialog-lead">若当前单集没有文字稿，会先使用 <strong id="summary-consent-asr">当前文字稿来源</strong> 导出。随后，完整文字稿或分段内容将发送给 <strong id="summary-consent-provider">当前 AI Provider</strong>。选择 API ASR 时可能产生费用。API Key 仅从系统安全凭据存储读取。</p>
+        <h2>确认生成 AI 总结</h2>
+        <p class="dialog-lead"><span id="summary-consent-transcription">没有文字稿时，将通过 <strong id="summary-consent-asr">转写工具</strong> 转写音频。</span> 文字稿将发送给 <strong id="summary-consent-provider">总结工具</strong>。使用第三方服务可能产生费用。</p>
+        <p id="summary-consent-status" class="processing-status" data-tone="error" role="status"></p>
         <div class="consent-actions">
           <button type="button" class="secondary-button" data-close-dialog>取消</button>
           <button id="summary-consent-confirm" type="button" class="primary-button">同意并继续</button>
@@ -126,12 +139,64 @@
         </div>
       </form>
     </dialog>
+    <dialog id="processing-handoff-dialog" class="dialog">
+      <form method="dialog">
+        <button type="button" class="dialog-close" data-close-dialog aria-label="关闭">×</button>
+        <h2>在 WorkBuddy 转写</h2>
+        <p class="dialog-lead">在 WorkBuddy 上传任务音频并发送转写指令。如提示使用积分，请在 WorkBuddy 确认。导出 Markdown 后，点「导入转写稿」选择文件，或另存到下方路径。</p>
+        <dl class="handoff-paths">
+          <dt>音频文件</dt><dd id="handoff-audio-path"></dd>
+          <dt>结果路径</dt><dd id="handoff-result-path"></dd>
+        </dl>
+        <div class="processing-actions">
+          <button id="launch-workbuddy-handoff" type="button" class="primary-button">打开 WorkBuddy</button>
+          <button id="open-handoff-directory" type="button" class="secondary-button">打开目录</button>
+          <button id="copy-handoff-prompt" type="button" class="secondary-button">复制转写指令</button>
+          <button id="import-handoff-transcript" type="button" class="secondary-button">导入转写稿</button>
+        </div>
+        <button id="cancel-handoff-job" type="button" class="mini-button is-danger">取消转写</button>
+        <p id="handoff-action-status" class="processing-status" role="status"></p>
+      </form>
+    </dialog>
+    <dialog id="summary-model-dialog" class="dialog model-editor-dialog">
+      <form id="summary-model-form" method="dialog">
+        <button type="button" class="dialog-close" data-close-dialog>×</button>
+        <h2 id="summary-model-dialog-title">模型详情</h2>
+        <input id="summary-model-id" type="hidden" />
+        <label>自定义名称<input id="summary-model-name" type="text" maxlength="80" placeholder="例如：日常总结" required /></label>
+        <label>接口类型
+          <select id="summary-model-provider">
+            <option value="custom">OpenAI 兼容</option>
+            <option value="qwen">通义千问</option>
+            <option value="doubao">豆包</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="kimi">Kimi</option>
+            <option value="glm">智谱 GLM</option>
+            <option value="openrouter">OpenRouter</option>
+          </select>
+        </label>
+        <label>Base URL<input id="summary-model-endpoint" type="url" placeholder="https://api.example.com/v1/chat/completions" required /></label>
+        <label>Model ID<input id="summary-model-model" type="text" maxlength="160" placeholder="模型标识" required /></label>
+        <label>API Key
+          <div class="credential-row">
+            <input id="summary-model-api-key" type="password" placeholder="已保存则留空；输入新值会覆盖" autocomplete="new-password" />
+            <button id="clear-summary-model-key" class="mini-button is-danger" type="button">清除</button>
+          </div>
+        </label>
+        <label class="checkbox-row"><input id="summary-model-enabled" type="checkbox" checked /><span>启用该模型</span></label>
+        <p id="summary-model-status" class="code-status" role="status" aria-live="polite"></p>
+        <div class="model-editor-actions">
+          <button id="test-summary-model" type="button" class="secondary-button">测试连接</button>
+          <button id="save-summary-model" type="submit" class="primary-button">完成</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="logout-dialog" class="dialog logout-dialog">
       <form method="dialog">
         <button type="button" class="dialog-close" data-close-dialog>×</button>
         <h2>确认退出登录？</h2>
-        <p class="dialog-lead">退出后需要重新登录才能读取小宇宙订阅。已下载的音频、转写稿、总结稿和系统安全凭据存储中的 API Key 会保留。</p>
-        <div class="logout-warning">你需要重新获取短信验证码才能再次登录。</div>
+        <p class="dialog-lead">退出后将停止同步订阅与收听记录。已下载的音频、转写稿、总结稿和系统安全凭据存储中的 API Key 不会被删除。</p>
+        <div class="logout-warning">再次使用账号功能时，需要重新完成官方登录授权。</div>
         <div class="consent-actions">
           <button type="button" class="secondary-button" data-close-dialog>取消</button>
           <button id="logout-confirm" type="button" class="danger-button">确认退出登录</button>
@@ -139,6 +204,7 @@
       </form>
     </dialog>
     <script src="episode_content.js"></script>
+    <script src="processing_settings.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
